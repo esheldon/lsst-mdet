@@ -455,7 +455,10 @@ def pack_deblend_object(st, obj_res, bands, jacobian):
         e2=obj_res['e2'],
         e1_err=obj_res['e1_err'],
         e2_err=obj_res['e2_err'],
-        e1e2_cov=obj_res.get('e1e2_cov', float('nan')),
+        # required: without it the errors of g are propagated without
+        # the covariance of e1 and e2, and are too large for elongated
+        # objects that do not lie along the e1 or e2 axis
+        e1e2_cov=obj_res['e1e2_cov'],
     )
 
     st['g1'] = g1
@@ -510,7 +513,7 @@ def pack_deblend_object(st, obj_res, bands, jacobian):
     st['y_fit'] = row
 
 
-def _e2g(e1, e2, e1_err, e2_err, e1e2_cov=float('nan')):
+def _e2g(e1, e2, e1_err, e2_err, e1e2_cov):
     """
     convert distortion-convention shapes to reduced shear,
     g = e / (1 + sqrt(1 - e^2)), propagating the shape covariance
