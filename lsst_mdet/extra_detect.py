@@ -210,14 +210,22 @@ def _phase_randomized(noise, rng):
     """
     A new realization of a stationary noise field: keep the
     amplitude spectrum, randomize the phases.  Preserves the
-    field's correlation function exactly in expectation, which
-    white draws do not for metacal'd (correlated) noise.
+    field's correlation function exactly, which white draws do
+    not for metacal'd (correlated) noise.
+
+    The phases are those of the transform of a white noise image,
+    which have the symmetry of a real image.  Independent uniform
+    phases for each element of the half plane do not: for the kx=0
+    column (and the last for an even size) the phases at ky and -ky
+    must be opposite, and the inverse transform keeps only the part
+    that is, half the power of the column.  Weighted sums over such
+    copies had a scatter 0.5 to 1.5 percent too small for gaussian
+    weights of sigma 2 to 6 pixels in a 350 pixel image.
     """
     import numpy as np
 
     n0 = noise - noise.mean()
     f = np.fft.rfft2(n0)
-    phases = np.exp(
-        2j * np.pi * rng.uniform(size=f.shape)
-    )
+    phases = np.fft.rfft2(rng.normal(size=n0.shape))
+    phases /= np.abs(phases)
     return np.fft.irfft2(np.abs(f) * phases, s=n0.shape)
